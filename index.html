@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Angry Birds AR — Slingshot Challenge</title>
 <script src="./lib/aframe.min.js"></script>
+<script>window.AFRAME || document.write('<script src="https://cdn.jsdelivr.net/npm/aframe@1.5.0/dist/aframe-v1.5.0.min.js"><\/script>');</script>
 <script src="./lib/mindar-image-aframe.prod.js"></script>
+<script>(window.AFRAME && !AFRAME.systems['mindar-image-system']) && document.write('<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"><\/script>');</script>
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;font-family:'Segoe UI',system-ui,sans-serif}
@@ -86,9 +88,43 @@
     color:#fff;font-size:11px;opacity:.7;text-align:right;
     text-shadow:0 1px 3px #000;
   }
+
+  /* ---- Teaser (plays first, then a button starts the game) ---- */
+  .hidden{display:none!important}
+  #teaser{
+    position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:16px;text-align:center;color:#fff;
+    background:linear-gradient(135deg,#0f3d0f 0%,#1d6b1d 55%,#2d8f2d 100%);
+  }
+  #teaser .tk{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#ffcf33;font-weight:700}
+  #teaser h2{margin:0;font-size:clamp(22px,6vw,34px);font-weight:800;color:#ffcf33;text-shadow:2px 2px 0 #c0392b}
+  #ytBox{width:min(100%,720px);aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:2px solid rgba(255,255,255,.3);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  #ytBox iframe{width:100%;height:100%;display:block;border:0}
+  #teaser .trow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .tbtn{appearance:none;font:700 13px/1 'Segoe UI',system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:11px 16px;cursor:pointer}
+  .tbtn:active{transform:scale(.96)}
+  #playBtn{
+    font-size:20px;padding:14px 40px;border:0;border-radius:50px;cursor:pointer;
+    background:linear-gradient(180deg,#ff4444,#cc0000);color:#fff;font-weight:800;
+    text-shadow:1px 1px 2px rgba(0,0,0,.3);box-shadow:0 4px 15px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.2);
+    animation:pulsebtn 1.3s ease-in-out infinite;
+  }
+  @keyframes pulsebtn{50%{transform:scale(1.06)}}
 </style>
 </head>
 <body>
+
+<!-- ============ TEASER (YouTube) ============ -->
+<div id="teaser">
+  <div class="tk">Before you play</div>
+  <h2>Watch the teaser</h2>
+  <div id="ytBox"><div id="yt"></div></div>
+  <div class="trow">
+    <button id="soundBtn" class="tbtn">&#128266; Tap for sound</button>
+    <button id="skipBtn" class="tbtn">Skip &#9656;</button>
+  </div>
+  <button id="playBtn" class="hidden">&#9654; Play the game</button>
+</div>
 
 <!-- ============ START SCREEN ============ -->
 <div id="start-screen">
@@ -154,6 +190,45 @@
   </a-entity>
 </a-scene>
 
+<script>
+// ---------- Teaser: plays first, then the button starts the game ----------
+(function () {
+  const VIDEO_ID = 'M0niPfYZaaI';
+  const $ = id => document.getElementById(id);
+  let player = null, revealed = false;
+  function reveal() {                      // show the big Play button, hide Skip
+    if (revealed) return; revealed = true;
+    $('playBtn').classList.remove('hidden'); $('skipBtn').classList.add('hidden');
+  }
+  function leave() {                       // hide the teaser and press the game's own START button
+    try { player && player.pauseVideo && player.pauseVideo(); } catch (e) {}
+    $('teaser').classList.add('hidden');
+    $('go').click();
+  }
+  $('playBtn').onclick = leave; $('skipBtn').onclick = leave;
+  $('soundBtn').onclick = () => {
+    try {
+      if (player.isMuted()) { player.unMute(); player.setVolume(100); $('soundBtn').textContent = '\uD83D\uDD07 Mute'; }
+      else { player.mute(); $('soundBtn').textContent = '\uD83D\uDD0A Tap for sound'; }
+    } catch (e) {}
+  };
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player('yt', {
+      width: '100%', height: '100%', videoId: VIDEO_ID,
+      playerVars: { autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+      events: {
+        onReady: e => { e.target.mute(); e.target.playVideo(); },
+        onStateChange: e => { if (e.data === 0) reveal(); },   // 0 = ended
+        onError: reveal
+      }
+    });
+  };
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api'; tag.onerror = reveal;
+  document.head.appendChild(tag);
+  setTimeout(() => { if (!player) reveal(); }, 5000);          // YouTube blocked or offline: never get stuck
+})();
+</script>
 <script>
 /* =================================================================
    ANGRY BIRDS AR — SLINGSHOT MINI-GAME
