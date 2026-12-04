@@ -103,27 +103,104 @@
   #teaser .trow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
   .tbtn{appearance:none;font:700 13px/1 'Segoe UI',system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:11px 16px;cursor:pointer}
   .tbtn:active{transform:scale(.96)}
-  #playBtn{
-    font-size:20px;padding:14px 40px;border:0;border-radius:50px;cursor:pointer;
-    background:linear-gradient(180deg,#ff4444,#cc0000);color:#fff;font-weight:800;
-    text-shadow:1px 1px 2px rgba(0,0,0,.3);box-shadow:0 4px 15px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.2);
-    animation:pulsebtn 1.3s ease-in-out infinite;
+  .yterr{height:100%;display:flex;align-items:center;justify-content:center;padding:16px;font-size:14px;opacity:.85}
+
+  /* ---- Poster-found Menu / About overlays ---- */
+  .overlay{
+    position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:12px;padding:20px;text-align:center;color:#fff;
+    background:rgba(8,38,8,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    overflow-y:auto;
   }
-  @keyframes pulsebtn{50%{transform:scale(1.06)}}
+  #about{z-index:160}
+  #teaser{z-index:170}
+  .overlay .tk{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#ffcf33;font-weight:700}
+  .overlay h1{margin:0;font-size:clamp(26px,8vw,38px);color:#ffcf33;text-shadow:3px 3px 0 #c0392b;letter-spacing:1px}
+  .overlay h2{margin:0;font-size:clamp(22px,6vw,32px);font-weight:800;color:#ffcf33;text-shadow:2px 2px 0 #c0392b}
+  #menu .sub{font-size:15px;opacity:.85;margin:0 0 6px}
+  .menu-list{width:min(100%,380px);display:flex;flex-direction:column;gap:12px}
+  .menu-item{
+    appearance:none;display:flex;align-items:center;gap:14px;text-align:left;width:100%;
+    padding:14px 18px;border:2px solid rgba(255,255,255,.35);border-radius:18px;cursor:pointer;color:#fff;
+    background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+    font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:transform .1s;
+  }
+  .menu-item:active{transform:scale(.97)}
+  .menu-item .ic{font-size:30px;flex:none;width:40px;text-align:center}
+  .menu-item .tt{display:block;font-size:18px;font-weight:800}
+  .menu-item .ds{display:block;font-size:12.5px;opacity:.8;margin-top:2px}
+  .menu-item.primary{
+    background:linear-gradient(180deg,#ff4444,#cc0000);border-color:rgba(255,255,255,.5);
+  }
+  .about-card{
+    width:min(100%,460px);max-height:58vh;overflow-y:auto;text-align:left;
+    background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25);border-radius:16px;
+    padding:16px 18px;font-size:15px;line-height:1.6;
+  }
+  .about-card p{margin:0 0 12px}
+  .about-card p:last-child{margin:0;font-weight:700;color:#ffcf33}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+  .bigbtn{
+    font:800 18px/1 'Segoe UI',system-ui,sans-serif;padding:13px 32px;border:0;border-radius:50px;cursor:pointer;color:#fff;
+    background:linear-gradient(180deg,#ff4444,#cc0000);text-shadow:1px 1px 2px rgba(0,0,0,.3);
+    box-shadow:0 4px 15px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.2);
+  }
+  .bigbtn:active{transform:scale(.96)}
+
+  /* ---- In-game menu button ---- */
+  #menu-btn{
+    position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:11;
+    font:700 14px/1 'Segoe UI',system-ui,sans-serif;color:#fff;cursor:pointer;
+    background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:10px 16px;
+  }
 </style>
 </head>
 <body>
 
+<!-- ============ MENU (appears when the poster is recognised) ============ -->
+<div id="menu" class="overlay hidden">
+  <div class="tk">Poster recognised</div>
+  <h1>ANGRY BIRDS</h1>
+  <p class="sub">Choose an option</p>
+  <div class="menu-list">
+    <button class="menu-item" id="m-teaser">
+      <span class="ic">&#127916;</span>
+      <span><span class="tt">Watch the Teaser</span><span class="ds">A short teaser introducing the game</span></span>
+    </button>
+    <button class="menu-item" id="m-about">
+      <span class="ic">&#128214;</span>
+      <span><span class="tt">About the Game</span><span class="ds">Where it all began</span></span>
+    </button>
+    <button class="menu-item primary" id="m-play">
+      <span class="ic">&#127919;</span>
+      <span><span class="tt" id="m-play-title">Play the Game</span><span class="ds">Launch the Red Bird with the slingshot</span></span>
+    </button>
+  </div>
+</div>
+
+<!-- ============ ABOUT ============ -->
+<div id="about" class="overlay hidden">
+  <h2>About Angry Birds</h2>
+  <div class="about-card">
+    <p>Remember the days when everyone was flinging birds at green pigs? Launched in 2009, Angry Birds quickly became one of the biggest mobile gaming sensations in the world. What began as a simple game built around a slingshot turned into a global phenomenon, taking over phones, breaking records and becoming a household name.</p>
+    <p>With its iconic characters, ridiculously addictive gameplay and the satisfaction of watching towers collapse, Angry Birds became more than just a game, it became a part of an entire generation&rsquo;s childhood. From mobile screens to movies and merchandise, its impact went far beyond gaming.</p>
+    <p>And now, it&rsquo;s time to bring that nostalgia back!</p>
+  </div>
+  <div class="btn-row">
+    <button id="about-back" class="tbtn">&#9664; Back</button>
+    <button id="about-play" class="bigbtn">&#9654; Play the Game</button>
+  </div>
+</div>
+
 <!-- ============ TEASER (YouTube) ============ -->
-<div id="teaser">
-  <div class="tk">Before you play</div>
+<div id="teaser" class="overlay hidden">
+  <div class="tk">Teaser</div>
   <h2>Watch the teaser</h2>
   <div id="ytBox"><div id="yt"></div></div>
-  <div class="trow">
+  <div class="btn-row">
     <button id="soundBtn" class="tbtn">&#128266; Tap for sound</button>
-    <button id="skipBtn" class="tbtn">Skip &#9656;</button>
+    <button id="teaser-back" class="tbtn">&#9664; Back to menu</button>
   </div>
-  <button id="playBtn" class="hidden">&#9654; Play the game</button>
 </div>
 
 <!-- ============ START SCREEN ============ -->
@@ -131,16 +208,17 @@
   <div class="bird-icon">🐦</div>
   <h1>ANGRY BIRDS AR</h1>
   <h2>Slingshot Challenge</h2>
-  <p>Point your camera at the Angry Birds poster. The Red Bird will come to life! Pull the slingshot back and launch it at the pigs' tower to destroy them.</p>
+  <p>Point your camera at the Angry Birds poster. Once it's recognised, a menu pops up: watch the teaser, read about the game, or play the AR slingshot mini-game!</p>
   <button id="go">▶ START</button>
 </div>
 
 <!-- ============ HUD ============ -->
-<div id="hud">
+<div id="hud" class="hidden">
   <div id="score-box">Score: 0</div>
   <div id="birds-left">🐦 × 3</div>
 </div>
 <div id="hint">Scanning for poster…</div>
+<button id="menu-btn" class="hidden">&#9776; Menu</button>
 <div id="pull-indicator">↕ Pull to aim!</div>
 
 
@@ -191,42 +269,76 @@
 </a-scene>
 
 <script>
-// ---------- Teaser: plays first, then the button starts the game ----------
+// ---------- Poster menu: Teaser / About / Play ----------
 (function () {
   const VIDEO_ID = 'M0niPfYZaaI';
   const $ = id => document.getElementById(id);
-  let player = null, revealed = false;
-  function reveal() {                      // show the big Play button, hide Skip
-    if (revealed) return; revealed = true;
-    $('playBtn').classList.remove('hidden'); $('skipBtn').classList.add('hidden');
+  const show = id => $(id).classList.remove('hidden');
+  const hide = id => $(id).classList.add('hidden');
+  const fire = n => document.dispatchEvent(new Event(n));
+  let player = null, apiRequested = false, playing = false;
+
+  function pauseVideo() { try { player && player.pauseVideo && player.pauseVideo(); } catch (e) {} }
+  function resetSoundBtn() { $('soundBtn').textContent = '\uD83D\uDD0A Tap for sound'; }
+
+  function showMenu() {
+    hide('about'); hide('teaser'); pauseVideo();
+    show('menu'); fire('ab-menu-open');
   }
-  function leave() {                       // hide the teaser and press the game's own START button
-    try { player && player.pauseVideo && player.pauseVideo(); } catch (e) {}
-    $('teaser').classList.add('hidden');
-    $('go').click();
+  function openAbout() { hide('menu'); show('about'); }
+  function openTeaser() { hide('menu'); show('teaser'); startVideo(); }
+  function play() {
+    hide('menu'); hide('about'); hide('teaser'); pauseVideo();
+    if (!playing) {
+      playing = true;
+      $('m-play-title').textContent = 'Resume the Game';
+      show('hud'); show('menu-btn');
+    }
+    fire('ab-play');
   }
-  $('playBtn').onclick = leave; $('skipBtn').onclick = leave;
+
+  function videoError() {
+    $('ytBox').innerHTML = '<div class="yterr">Couldn\u2019t load the teaser. Check your connection and try again.</div>';
+  }
+  function startVideo() {
+    resetSoundBtn();
+    if (player && player.playVideo) {
+      try { player.seekTo(0); player.mute(); player.playVideo(); } catch (e) {}
+      return;
+    }
+    if (apiRequested) return;
+    apiRequested = true;
+    window.onYouTubeIframeAPIReady = () => {
+      player = new YT.Player('yt', {
+        width: '100%', height: '100%', videoId: VIDEO_ID,
+        playerVars: { autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+        events: {
+          onReady: e => { e.target.mute(); if (!$('teaser').classList.contains('hidden')) e.target.playVideo(); },
+          onError: videoError
+        }
+      });
+    };
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api'; tag.onerror = videoError;
+    document.head.appendChild(tag);
+    setTimeout(() => { if (!player) videoError(); }, 8000);
+  }
+
   $('soundBtn').onclick = () => {
     try {
       if (player.isMuted()) { player.unMute(); player.setVolume(100); $('soundBtn').textContent = '\uD83D\uDD07 Mute'; }
-      else { player.mute(); $('soundBtn').textContent = '\uD83D\uDD0A Tap for sound'; }
+      else { player.mute(); resetSoundBtn(); }
     } catch (e) {}
   };
-  window.onYouTubeIframeAPIReady = () => {
-    player = new YT.Player('yt', {
-      width: '100%', height: '100%', videoId: VIDEO_ID,
-      playerVars: { autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1 },
-      events: {
-        onReady: e => { e.target.mute(); e.target.playVideo(); },
-        onStateChange: e => { if (e.data === 0) reveal(); },   // 0 = ended
-        onError: reveal
-      }
-    });
-  };
-  const tag = document.createElement('script');
-  tag.src = 'https://www.youtube.com/iframe_api'; tag.onerror = reveal;
-  document.head.appendChild(tag);
-  setTimeout(() => { if (!player) reveal(); }, 5000);          // YouTube blocked or offline: never get stuck
+  $('m-teaser').onclick = openTeaser;
+  $('m-about').onclick = openAbout;
+  $('m-play').onclick = play;
+  $('about-back').onclick = showMenu;
+  $('about-play').onclick = play;
+  $('teaser-back').onclick = showMenu;
+  $('menu-btn').onclick = showMenu;
+
+  window.ABUI = { showMenu };
 })();
 </script>
 <script>
@@ -623,12 +735,44 @@ AFRAME.registerComponent('angry-birds-game', {
 
     // ---- Poster tracking ----
     const hint = document.getElementById('hint');
+    const showHint = (txt, ms) => {
+      hint.style.display = 'block'; hint.style.opacity = '1'; hint.textContent = txt;
+      clearTimeout(this._hintTimer);
+      if (ms) this._hintTimer = setTimeout(() => { hint.style.display = 'none'; }, ms);
+    };
+    this.playing = false;
+    this.menuShown = false;
+
+    // Poster recognised -> show the menu (only the first time; tracking keeps running underneath)
     this.target.addEventListener('targetFound', () => {
-      hint.textContent = 'Poster found! Tap the bird to aim, then release to launch!';
-      setTimeout(() => { hint.style.opacity = '0'; setTimeout(() => hint.style.display = 'none', 500); }, 3500);
       this.posterFound = true;
+      if (!this.menuShown) {
+        this.menuShown = true;
+        hint.style.display = 'none';
+        window.ABUI && window.ABUI.showMenu();
+      }
+    });
+
+    // Menu opened: pause the game
+    document.addEventListener('ab-menu-open', () => {
+      this.gameActive = false;
+      if (this.isAiming) {
+        this.isAiming = false;
+        document.getElementById('pull-indicator').style.display = 'none';
+        if (this.birdOnSling) {
+          this.birdOnSling.object3D.position.set(this.slingPos.x, this.slingPos.y + 0.07, this.slingPos.z + 0.01);
+        }
+      }
+    });
+
+    // "Play the Game" chosen: reveal the AR scene and start / resume
+    document.addEventListener('ab-play', () => {
+      const first = !this.playing;
+      this.playing = true;
       this.stage.object3D.visible = true;
-      this.gameActive = true;
+      const over = document.getElementById('game-over').classList.contains('show');
+      this.gameActive = !over;
+      if (first) showHint('Tap and drag down to aim, then release to launch!', 4500);
     });
 
     // ---- Touch/Mouse controls for aiming ----
